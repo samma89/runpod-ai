@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  comfyui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: comfyui:cu128-py312-v0.3.68
+    container_name: comfyui-runpod
+    restart: unless-stopped
+    
+    # GPU support
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    
+    # Port mappings
+    ports:
+      - "8188:8188"  # ComfyUI web interface
+    
+    # Volume mappings
+    volumes:
+      - ./workspace:/workspace
+    
+    # Environment variables
+    environment:
+      - COMFYUI_VERSION=v0.3.68
+      - PYTHON_VERSION=3.12.9
+      - TORCH_VERSION=2.7.0
+      - XFORMERS_VERSION=0.0.30
+      # Add extra ComfyUI arguments if needed
+      # - EXTRA_ARGS=--lowvram --disable-xformers
+    
+    # Use shared memory
+    shm_size: '8gb'
+    
+    # Logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
